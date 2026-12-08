@@ -29,7 +29,9 @@ body{margin:0;color:var(--ink);font:16px/1.55 'Inter','Noto Sans KR',system-ui,s
 .top{display:flex;align-items:center;gap:10px;height:48px;margin-bottom:10px}
 .mark{font-weight:700;font-size:17px;letter-spacing:-.02em}.mark i{font-style:normal;color:var(--acc)}
 .back{width:44px;height:44px;margin-left:-12px;border:0;background:none;font:inherit;font-size:22px;cursor:pointer;color:var(--ink);border-radius:50%}
-.top .ttl{font-weight:600}.top .cnt{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
+.top .ttl{font-weight:600}.hm{width:44px;height:44px;margin-right:-10px;margin-left:auto;border:0;background:none;color:#8b8b8f;display:grid;place-items:center;cursor:pointer;border-radius:50%;flex:none}.top .cnt+.hm{margin-left:2px}
+.fb.fre{background:linear-gradient(180deg,#effaf3,#e3f5ea);color:var(--ok);text-align:center;font-weight:600}
+.top .cnt{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
 h1{font-size:28px;line-height:1.2;font-weight:700;margin:6px 0 4px;letter-spacing:-.03em}
 .sub{color:var(--mut);font-size:14px;margin:0}
 .box{border:0;border-radius:28px;padding:28px 22px;margin:18px 0;background:linear-gradient(180deg,#fff 0%,#fdfdfe 100%);box-shadow:inset 0 1px 0 #fff,var(--lift);position:relative}
@@ -290,7 +292,7 @@ const TOP=['home','pages','review','cal','cheer'];
 let view='home',SES=null,ST=null,LS=null,TS=null,R=null,PD=null,back='home';
 const PK={a:1,b:20,del:null},PH={st:'idle',rows:[],name:'',img:'',err:''};
 function go(v,b){hush();if(b)back=b;else if(TOP.includes(v))back=v;view=v;render();scrollTo(0,0)}
-const bar=(title,cnt)=>`<header class="top"><button class="back" data-a="back" aria-label="뒤로">←</button><span class="ttl">${esc(title)}</span>${cnt?`<span class="cnt">${cnt}</span>`:''}</header>`;
+const bar=(title,cnt)=>`<header class="top"><button class="back" data-a="back" aria-label="뒤로">←</button><span class="ttl">${esc(title)}</span>${cnt?`<span class="cnt">${cnt}</span>`:''}<button class="hm" data-a="nav" data-x="home" aria-label="홈으로"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button></header>`;
 const brand=()=>`<header class="top"><span class="mark">Berry Nice<i>.</i></span><button class="gear" data-a="nav" data-x="more" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button></header>`;
 const V={};
 V.home=()=>{const cur=S.cur,due=dueList().length,wr=wrongItems().length,d=new Date();
@@ -403,18 +405,20 @@ V.tsetup=()=>{const t=S.tset,b=(k,v,l,dis)=>`<button class="${(dis!==undefined?d
  <button class="btn pri wide" data-a="tstart">시작</button></section>`};
 
 V.test=()=>{const it=TS.items[TS.i],n=TS.items.length,last=TS.i===n-1,fb=TS.fb[TS.i],rev=TS.rev[TS.i],a=TS.ans[TS.i]||{};
+ const re=fb&&TS.way==='app'&&!TS.mark[TS.i],fx=re&&TS.fixed[TS.i],ra=TS.ra[TS.i]||{},rf=TS.rfm[TS.i];
+ const fbh=!fb?'':fx?`<div class="fb fre">다시 써서 맞았어요</div>`:re&&rf?fbHtml(it,ra,rf)+`<div class="tip" style="font-size:13px;color:var(--mut);margin-top:6px">아직 달라요. 한 번 더 써 봐요</div>`:fbHtml(it,a,TS.fm[TS.i])+(re?`<div class="tip" style="font-size:13px;color:var(--mut);margin-top:6px">정답을 보고 아래 칸에 다시 써 봐요</div>`:'');
  const ask=TS.need.map(f=>NL[f]).join(' + ')+' 쓰기';
  const ic=`<button class="spk" data-a="treplay" aria-label="다시 듣기">${IC.spk}</button>`;
  const q=TS.type==='listen'?ic
   :TS.type==='ko2en'?`<div class="mean">${esc(it.ko)}</div>${ic}`
   :`<div class="word">${esc(it.en)}</div>${ic}`;
  const ph=f=>f==='en'&&TS.type!=='ko2en'&&it.pr?it.pr:NL[f];
- return `${bar('시험',`${TS.i+1} / ${n}`)}<div class="prog"><i style="width:${(TS.i+1)/n*100}%"></i></div>
+ return `${bar(TS.redo?'오답 다시':'시험',`${TS.i+1} / ${n}`)}<div class="prog"><i style="width:${(TS.i+1)/n*100}%"></i></div>
  <div class="tflip ${rev?'on':''}" id="tflip"><div class="tin">
- <section class="box q tf"><span class="lbl">${TS.i+1}번 · ${ask}</span><button class="flipb" data-a="reveal" aria-label="정답 보기">${IC.flip}</button>${q}${fb?fbHtml(it,a,TS.fm[TS.i]):''}</section>
+ <section class="box q tf"><span class="lbl">${TS.redo?'틀린 문제 다시 · ':''}${TS.i+1}번 · ${ask}</span><button class="flipb" data-a="reveal" aria-label="정답 보기">${IC.flip}</button>${q}${fbh}</section>
  <section class="box q tb" data-a="reveal"><span class="lbl">${TS.i+1}번 정답 · 누르면 문제로</span><div class="word">${esc(it.en)}</div>${it.pr?`<div class="pron">${esc(it.pr)}</div>`:''}<div class="mean" style="font-size:24px;margin-top:6px">${esc(it.ko)}</div>${altTxt(it)?`<div class="alt"><b>다른 뜻</b>${esc(altTxt(it))}</div>`:''}</section>
  </div></div>
- ${TS.way==='app'?TS.need.map(f=>`<input type="text" id="ans-${f}" class="ans" value="${esc(a[f]||'')}" placeholder="${esc(ph(f))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${f}" ${fb?'readonly':''} style="margin-top:6px">`).join(''):''}
+ ${TS.way==='app'?TS.need.map(f=>`<input type="text" id="ans-${f}" class="ans" value="${esc(re?(ra[f]||''):(a[f]||''))}" placeholder="${esc(re&&!fx?(f==='en'?'영어 다시 쓰기':'뜻 다시 쓰기'):ph(f))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${f}" ${fb&&(!re||fx)?'readonly':''} style="margin-top:6px">`).join(''):''}
  <div class="row" style="margin-top:10px"><button class="icob" data-a="tprev" aria-label="이전 문제" ${TS.i?'':'disabled'}>‹</button><button class="btn pri" data-a="tnext">${last&&(fb||TS.way==='paper')?'답지 보기':fb?'다음 문제':'다음'}</button></div>`};
 function diffHtml(a,b){a=String(a||'').trim();const A=a.toLowerCase(),B=b.toLowerCase(),m=A.length,n=B.length,L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -429,7 +433,7 @@ function fbHtml(it,a,fm){const ok=TS.need.every(f=>fm[f]);if(ok)return `<div cla
   else h+=`<div class="tip" style="margin:0 0 4px">뜻</div><div class="l" style="font-size:18px;letter-spacing:0"><span>내 답</span><span><del>${esc(a.ko||'빈칸')}</del></span></div><div class="l" style="font-size:18px;letter-spacing:0"><span>정답</span><span>${esc(it.ko)}</span></div>${altTxt(it)?`<div class="alt" style="margin:2px 0 0 50px"><b>다른 뜻도 정답</b>${esc(altTxt(it))}</div>`:''}`});
  return h+'</div>'}
 V.sheet=()=>{const ok=TS.mark.filter(Boolean).length;
- return `${bar('답지')}<p class="note">${TS.way==='paper'?'종이와 비교해서 틀린 문제를 눌러 X로 바꿔요':'자동 채점했어요. 누르면 바꿀 수 있어요'}</p>
+ return `${bar('답지')}<p class="note">${TS.way==='paper'?'종이와 비교해서 틀린 문제를 눌러 X로 바꿔요':'자동 채점했어요. 누르면 바꿀 수 있어요'}</p>${TS.redoN?`<p class="note" style="margin-top:6px">틀린 ${TS.redoN}문제를 다시 풀어서 ${TS.redoK}개 맞았어요. 점수는 처음 답으로 매겨요.</p>`:''}
  <section class="box"><div class="list">${TS.items.map((it,j)=>`<div><span class="n">${j+1}</span><div><div class="en">${esc(it.en)}</div><div class="ko">${esc(it.ko)}${altTxt(it)?`<span style="color:#b0b0b6"> · ${esc(altTxt(it))}</span>`:''}${TS.seen[j]?' <span style="color:var(--acc);font-size:12px">· 단어 봤음</span>':''}</div>${TS.way==='app'?`<div class="my ${TS.mark[j]?'good':'bad'}" id="my${j}">내 답 · ${TS.need.map(f=>esc((TS.ans[j]||{})[f]||'빈칸')).join(' / ')}</div>`:''}</div><button class="mk" id="mk${j}" data-a="mk" data-x="${j}">${TS.mark[j]?IC.O:IC.X}</button></div>`).join('')}</div></section>
  <button class="btn pri wide" data-a="finish">채점 끝 · <span id="okc">${ok} / ${TS.items.length}</span></button>`};
 
@@ -572,13 +576,18 @@ restudy:x=>x==='unsure'?startStudy({items:ST.unsure,title:'헷갈린 단어'},tr
 play:()=>{if(LS.on){hush();LS.on=false;render()}else playFrom(LS.i)},
 lfrom:x=>playFrom(+x),
 tset:x=>{const[k,v]=x.split(':');S.tset[k]=k==='shuf'?v==='1':v;save();render()},
-tstart:()=>{const t=S.tset;TS={items:t.shuf?shuf(SES.items):[...SES.items],i:0,ans:[],fb:[],fm:[],rev:[],seen:[],mark:[],type:t.type,need:need(t),way:t.way,pid:SES.pid};go('test');promptSpeak()},
+tstart:()=>{const t=S.tset;TS={items:t.shuf?shuf(SES.items):[...SES.items],i:0,ans:[],fb:[],fm:[],rev:[],seen:[],mark:[],ra:[],rfm:[],fixed:[],type:t.type,need:need(t),way:t.way,pid:SES.pid};go('test');promptSpeak()},
 reveal:()=>{const on=!TS.rev[TS.i];TS.rev[TS.i]=on;if(on){TS.seen[TS.i]=true;boo()}spin(document.getElementById('tflip'),on)},
 treplay:()=>{const it=TS.items[TS.i];if(TS.type==='ko2en'){hush();say(it.ko,'ko',1)}else promptSpeak()},
 tnext:()=>{clearTimeout(advT);const i=TS.i;
  if(TS.rev[i]){TS.rev[i]=false}
  if(TS.way==='app'&&!TS.fb[i]){keepAns();const fm=gradeAll(TS.items[i],TS.ans[i]),ok=TS.need.every(f=>fm[f]);TS.fm[i]=fm;TS.mark[i]=ok;TS.fb[i]=true;render();if(ok){nice();const tok=spTok;advT=setTimeout(()=>{if(view==='test'&&TS.i===i&&tok===spTok)A.tnext()},1200)}return}
- if(i<TS.items.length-1){TS.i++;render();promptSpeak()}else{TS.mark=TS.items.map((it,j)=>TS.way==='paper'?(TS.mark[j]??true):(TS.mark[j]??TS.need.every(f=>grade(it,(TS.ans[j]||{})[f],f))));go('sheet')}},
+ if(TS.way==='app'&&TS.fb[i]&&!TS.mark[i]&&!TS.fixed[i]){const r={};let any=false;TS.need.forEach(f=>{const e=document.getElementById('ans-'+f);r[f]=e?e.value:'';if(r[f].trim())any=true});
+  if(any){const fm=gradeAll(TS.items[i],r);TS.ra[i]=r;if(TS.need.every(f=>fm[f])){TS.fixed[i]=true;TS.rfm[i]=null;render();ding();const tok=spTok;advT=setTimeout(()=>{if(view==='test'&&TS.i===i&&tok===spTok)A.tnext()},1000)}else{TS.rfm[i]=fm;render()}return}}
+ if(i<TS.items.length-1){TS.i++;render();promptSpeak()}else{TS.mark=TS.items.map((it,j)=>TS.way==='paper'?(TS.mark[j]??true):(TS.mark[j]??TS.need.every(f=>grade(it,(TS.ans[j]||{})[f],f))));
+  if(TS.way==='app'&&!TS.redo&&!TS.redid){const wi=TS.mark.map((m,j)=>m?-1:j).filter(j=>j>=0);if(wi.length){TS.main={items:TS.items,ans:TS.ans,fb:TS.fb,fm:TS.fm,rev:TS.rev,seen:TS.seen,mark:TS.mark,ra:TS.ra,rfm:TS.rfm,fixed:TS.fixed};Object.assign(TS,{items:wi.map(j=>TS.items[j]),i:0,ans:[],fb:[],fm:[],rev:[],seen:[],mark:[],ra:[],rfm:[],fixed:[],redo:true});render();scrollTo(0,0);promptSpeak();return}}
+  if(TS.redo){const rn=TS.items.length,rk=TS.mark.filter(Boolean).length;Object.assign(TS,TS.main,{redo:false,redid:true,redoN:rn,redoK:rk,main:null,i:TS.main.items.length-1})}
+  go('sheet')}},
 tprev:()=>{clearTimeout(advT);if(!TS.fb[TS.i])keepAns();if(TS.i>0){TS.i--;render();promptSpeak()}},
 mk:x=>{const j=+x;TS.mark[j]=!TS.mark[j];const b=document.getElementById('mk'+j);b.innerHTML=TS.mark[j]?IC.O:IC.X;const m=document.getElementById('my'+j);if(m)m.className='my '+(TS.mark[j]?'good':'bad');document.getElementById('okc').textContent=TS.mark.filter(Boolean).length+' / '+TS.items.length},
 finish:()=>finish(),
